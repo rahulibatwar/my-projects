@@ -1,43 +1,61 @@
 #include <iostream>
 #include <vector>
-#include <algorithm>
 
 using namespace std;
 
+struct ListNode {
+    int val;
+    ListNode *next;
+    ListNode() : val(0), next(nullptr) {}
+    ListNode(int x) : val(x), next(nullptr) {}
+    ListNode(int x, ListNode *next) : val(x), next(next) {}
+};
+
 class Solution {
-private:
-    void backtrack(int start, const vector<int>& nums, vector<int>& current, vector<vector<int>>& result) {
-        result.push_back(current);
-
-        for (int i = start; i < nums.size(); i++) {
-            if (i > start && nums[i] == nums[i - 1]) {
-                continue;
-            }
-
-            current.push_back(nums[i]);
-            backtrack(i + 1, nums, current, result);
-            current.pop_back();
-        }
-    }
-
 public:
-    vector<vector<int>> subsetsWithDup(vector<int>& nums) {
-        sort(nums.begin(), nums.end());
-        vector<vector<int>> result;
-        vector<int> current;
-        backtrack(0, nums, current, result);
-        return result;
+    ListNode* deleteDuplicates(ListNode* head) {
+        if (!head || !head->next) {
+            return head;
+        }
+
+        ListNode* dummy = new ListNode(0, head);
+        ListNode* prev = dummy;
+        ListNode* curr = head;
+
+        while (curr != nullptr) {
+            if (curr->next != nullptr && curr->val == curr->next->val) {
+                while (curr->next != nullptr && curr->val == curr->next->val) {
+                    curr = curr->next;
+                }
+                prev->next = curr->next;
+            } else {
+                prev = prev->next;
+            }
+            curr = curr->next;
+        }
+
+        ListNode* newHead = dummy->next;
+        delete dummy;
+        return newHead;
     }
 };
 
-void printSubsets(const vector<vector<int>>& res) {
+ListNode* createList(const vector<int>& vals) {
+    if (vals.empty()) return nullptr;
+    ListNode* head = new ListNode(vals[0]);
+    ListNode* curr = head;
+    for (size_t i = 1; i < vals.size(); i++) {
+        curr->next = new ListNode(vals[i]);
+        curr = curr->next;
+    }
+    return head;
+}
+
+void printList(ListNode* head) {
     cout << "[ ";
-    for (size_t i = 0; i < res.size(); i++) {
-        cout << "[";
-        for (size_t j = 0; j < res[i].size(); j++) {
-            cout << res[i][j] << (j + 1 < res[i].size() ? "," : "");
-        }
-        cout << "]" << (i + 1 < res.size() ? ", " : " ");
+    while (head != nullptr) {
+        cout << head->val << " ";
+        head = head->next;
     }
     cout << "]\n";
 }
@@ -45,13 +63,13 @@ void printSubsets(const vector<vector<int>>& res) {
 int main() {
     Solution sol;
 
-    vector<int> nums1 = {1, 2, 2};
+    ListNode* list1 = createList({1, 2, 3, 3, 4, 4, 5});
     cout << "Example 1 Output: ";
-    printSubsets(sol.subsetsWithDup(nums1)); // Expected: [ [], [1], [1,2], [1,2,2], [2], [2,2] ]
+    printList(sol.deleteDuplicates(list1)); // Expected: [ 1 2 5 ]
 
-    vector<int> nums2 = {0};
+    ListNode* list2 = createList({1, 1, 1, 2, 3});
     cout << "Example 2 Output: ";
-    printSubsets(sol.subsetsWithDup(nums2)); // Expected: [ [], [0] ]
+    printList(sol.deleteDuplicates(list2)); // Expected: [ 2 3 ]
 
     return 0;
 }
