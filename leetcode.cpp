@@ -1,61 +1,83 @@
 #include <iostream>
 #include <vector>
+#include <unordered_map>
+#include <queue>
 
 using namespace std;
 
-struct ListNode {
+struct TreeNode {
     int val;
-    ListNode *next;
-    ListNode() : val(0), next(nullptr) {}
-    ListNode(int x) : val(x), next(nullptr) {}
-    ListNode(int x, ListNode *next) : val(x), next(next) {}
+    TreeNode *left;
+    TreeNode *right;
+    TreeNode() : val(0), left(nullptr), right(nullptr) {}
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+    TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
 };
 
 class Solution {
+private:
+    TreeNode* build(const vector<int>& preorder, int preStart, int preEnd,
+                    const vector<int>& inorder, int inStart, int inEnd,
+                    unordered_map<int, int>& inMap) {
+        if (preStart > preEnd || inStart > inEnd) {
+            return nullptr;
+        }
+
+        int rootVal = preorder[preStart];
+        TreeNode* root = new TreeNode(rootVal);
+
+        int inRoot = inMap[rootVal];
+        int leftSize = inRoot - inStart;
+
+        root->left = build(preorder, preStart + 1, preStart + leftSize,
+                           inorder, inStart, inRoot - 1, inMap);
+
+        root->right = build(preorder, preStart + leftSize + 1, preEnd,
+                            inorder, inRoot + 1, inEnd, inMap);
+
+        return root;
+    }
+
 public:
-    ListNode* deleteDuplicates(ListNode* head) {
-        if (!head || !head->next) {
-            return head;
+    TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
+        unordered_map<int, int> inMap;
+        int n = inorder.size();
+        for (int i = 0; i < n; i++) {
+            inMap[inorder[i]] = i;
         }
 
-        ListNode* dummy = new ListNode(0, head);
-        ListNode* prev = dummy;
-        ListNode* curr = head;
-
-        while (curr != nullptr) {
-            if (curr->next != nullptr && curr->val == curr->next->val) {
-                while (curr->next != nullptr && curr->val == curr->next->val) {
-                    curr = curr->next;
-                }
-                prev->next = curr->next;
-            } else {
-                prev = prev->next;
-            }
-            curr = curr->next;
-        }
-
-        ListNode* newHead = dummy->next;
-        delete dummy;
-        return newHead;
+        return build(preorder, 0, n - 1, inorder, 0, n - 1, inMap);
     }
 };
 
-ListNode* createList(const vector<int>& vals) {
-    if (vals.empty()) return nullptr;
-    ListNode* head = new ListNode(vals[0]);
-    ListNode* curr = head;
-    for (size_t i = 1; i < vals.size(); i++) {
-        curr->next = new ListNode(vals[i]);
-        curr = curr->next;
+void printLevelOrder(TreeNode* root) {
+    if (!root) {
+        cout << "[]\n";
+        return;
     }
-    return head;
-}
+    vector<string> res;
+    queue<TreeNode*> q;
+    q.push(root);
 
-void printList(ListNode* head) {
+    while (!q.empty()) {
+        TreeNode* curr = q.front();
+        q.pop();
+        if (curr) {
+            res.push_back(to_string(curr->val));
+            q.push(curr->left);
+            q.push(curr->right);
+        } else {
+            res.push_back("null");
+        }
+    }
+
+    while (!res.empty() && res.back() == "null") {
+        res.pop_back();
+    }
+
     cout << "[ ";
-    while (head != nullptr) {
-        cout << head->val << " ";
-        head = head->next;
+    for (size_t i = 0; i < res.size(); i++) {
+        cout << res[i] << (i + 1 < res.size() ? ", " : " ");
     }
     cout << "]\n";
 }
@@ -63,13 +85,17 @@ void printList(ListNode* head) {
 int main() {
     Solution sol;
 
-    ListNode* list1 = createList({1, 2, 3, 3, 4, 4, 5});
+    vector<int> preorder1 = {3, 9, 20, 15, 7};
+    vector<int> inorder1 = {9, 3, 15, 20, 7};
+    TreeNode* tree1 = sol.buildTree(preorder1, inorder1);
     cout << "Example 1 Output: ";
-    printList(sol.deleteDuplicates(list1)); // Expected: [ 1 2 5 ]
+    printLevelOrder(tree1); // Expected: [ 3, 9, 20, null, null, 15, 7 ]
 
-    ListNode* list2 = createList({1, 1, 1, 2, 3});
+    vector<int> preorder2 = {-1};
+    vector<int> inorder2 = {-1};
+    TreeNode* tree2 = sol.buildTree(preorder2, inorder2);
     cout << "Example 2 Output: ";
-    printList(sol.deleteDuplicates(list2)); // Expected: [ 2 3 ]
+    printLevelOrder(tree2); // Expected: [ -1 ]
 
     return 0;
 }
