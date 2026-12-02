@@ -13,18 +13,33 @@ struct ListNode {
 
 class Solution {
 public:
-    ListNode* deleteDuplicates(ListNode* head) {
-        ListNode* curr = head;
+    ListNode* partition(ListNode* head, int x) {
+        ListNode* smallDummy = new ListNode(0);
+        ListNode* largeDummy = new ListNode(0);
 
-        while (curr != nullptr && curr->next != nullptr) {
-            if (curr->val == curr->next->val) {
-                curr->next = curr->next->next;
+        ListNode* small = smallDummy;
+        ListNode* large = largeDummy;
+
+        ListNode* curr = head;
+        while (curr != nullptr) {
+            if (curr->val < x) {
+                small->next = curr;
+                small = small->next;
             } else {
-                curr = curr->next;
+                large->next = curr;
+                large = large->next;
             }
+            curr = curr->next;
         }
 
-        return head;
+        large->next = nullptr;
+        small->next = largeDummy->next;
+
+        ListNode* newHead = smallDummy->next;
+        delete smallDummy;
+        delete largeDummy;
+
+        return newHead;
     }
 };
 
@@ -51,13 +66,13 @@ void printList(ListNode* head) {
 int main() {
     Solution sol;
 
-    ListNode* list1 = createList({1, 1, 2});
+    ListNode* list1 = createList({1, 4, 3, 2, 5, 2});
     cout << "Example 1 Output: ";
-    printList(sol.deleteDuplicates(list1)); // Expected: [ 1 2 ]
+    printList(sol.partition(list1, 3)); // Expected: [ 1 2 2 4 3 5 ]
 
-    ListNode* list2 = createList({1, 1, 2, 3, 3});
+    ListNode* list2 = createList({2, 1});
     cout << "Example 2 Output: ";
-    printList(sol.deleteDuplicates(list2)); // Expected: [ 1 2 3 ]
+    printList(sol.partition(list2, 2)); // Expected: [ 1 2 ]
 
     return 0;
 }
