@@ -1,20 +1,16 @@
 #include <iostream>
 using namespace std;
- int count = 500; //global variable
+int main () {
+    int number;
+    cout << "enter a integer : ";
+    cin >> number;
 
- class counter {
-    public:
-       void display();
- };
+    if (number %2 ==0) {
+        cout << number << " is an even number. " << endl;
+    } else {
+        cout << number << " is an odd number. " << endl;
+    }
+   
+    return 0;
 
- void counter::display() {//defined outside class 
-    int count =20; //local variable 
-    cout << "local count = " << count << endl;
-    cout << "global count = " << ::count << endl; // uses :: to reach global 
-
- }
-      int main() {
-        counter c;
-        c.display();
-        return 0;
- }
+}   
