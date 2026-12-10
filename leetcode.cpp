@@ -1,8 +1,4 @@
 #include <iostream>
-#include <vector>
-#include <queue>
-#include <string>
-#include <utility>
 
 using namespace std;
 
@@ -17,93 +13,37 @@ struct TreeNode {
 
 class Solution {
 public:
-    void recoverTree(TreeNode* root) {
-        TreeNode* first = nullptr;
-        TreeNode* second = nullptr;
-        TreeNode* prev = nullptr;
-        TreeNode* curr = root;
-
-        while (curr != nullptr) {
-            if (curr->left == nullptr) {
-                if (prev != nullptr && prev->val > curr->val) {
-                    if (first == nullptr) first = prev;
-                    second = curr;
-                }
-                prev = curr;
-                curr = curr->right;
-            } else {
-                TreeNode* pred = curr->left;
-                while (pred->right != nullptr && pred->right != curr) {
-                    pred = pred->right;
-                }
-
-                if (pred->right == nullptr) {
-                    pred->right = curr;
-                    curr = curr->left;
-                } else {
-                    pred->right = nullptr;
-                    if (prev != nullptr && prev->val > curr->val) {
-                        if (first == nullptr) first = prev;
-                        second = curr;
-                    }
-                    prev = curr;
-                    curr = curr->right;
-                }
-            }
+    bool isSameTree(TreeNode* p, TreeNode* q) {
+        if (p == nullptr && q == nullptr) {
+            return true;
         }
 
-        if (first != nullptr && second != nullptr) {
-            swap(first->val, second->val);
+        if (p == nullptr || q == nullptr || p->val != q->val) {
+            return false;
         }
+
+        return isSameTree(p->left, q->left) && isSameTree(p->right, q->right);
     }
 };
 
-void printLevelOrder(TreeNode* root) {
-    if (!root) {
-        cout << "[]\n";
-        return;
-    }
-    vector<string> res;
-    queue<TreeNode*> q;
-    q.push(root);
-
-    while (!q.empty()) {
-        TreeNode* curr = q.front();
-        q.pop();
-        if (curr) {
-            res.push_back(to_string(curr->val));
-            q.push(curr->left);
-            q.push(curr->right);
-        } else {
-            res.push_back("null");
-        }
-    }
-
-    while (!res.empty() && res.back() == "null") {
-        res.pop_back();
-    }
-
-    cout << "[ ";
-    for (size_t i = 0; i < res.size(); i++) {
-        cout << res[i] << (i + 1 < res.size() ? ", " : " ");
-    }
-    cout << "]\n";
-}
-
 int main() {
     Solution sol;
+    cout << boolalpha;
 
-    // Example 1: [1, 3, null, null, 2]
-    TreeNode* tree1 = new TreeNode(1, new TreeNode(3, nullptr, new TreeNode(2)), nullptr);
-    sol.recoverTree(tree1);
-    cout << "Example 1 Output: ";
-    printLevelOrder(tree1); // Expected: [ 3, 1, null, null, 2 ]
+    // Example 1: p = [1, 2, 3], q = [1, 2, 3]
+    TreeNode* p1 = new TreeNode(1, new TreeNode(2), new TreeNode(3));
+    TreeNode* q1 = new TreeNode(1, new TreeNode(2), new TreeNode(3));
+    cout << "Example 1 Output: " << sol.isSameTree(p1, q1) << " (Expected: true)\n";
 
-    // Example 2: [3, 1, 4, null, null, 2]
-    TreeNode* tree2 = new TreeNode(3, new TreeNode(1), new TreeNode(4, new TreeNode(2), nullptr));
-    sol.recoverTree(tree2);
-    cout << "Example 2 Output: ";
-    printLevelOrder(tree2); // Expected: [ 2, 1, 4, null, null, 3 ]
+    // Example 2: p = [1, 2], q = [1, null, 2]
+    TreeNode* p2 = new TreeNode(1, new TreeNode(2), nullptr);
+    TreeNode* q2 = new TreeNode(1, nullptr, new TreeNode(2));
+    cout << "Example 2 Output: " << sol.isSameTree(p2, q2) << " (Expected: false)\n";
+
+    // Example 3: p = [1, 2, 1], q = [1, 1, 2]
+    TreeNode* p3 = new TreeNode(1, new TreeNode(2), new TreeNode(1));
+    TreeNode* q3 = new TreeNode(1, new TreeNode(1), new TreeNode(2));
+    cout << "Example 3 Output: " << sol.isSameTree(p3, q3) << " (Expected: false)\n";
 
     return 0;
 }
