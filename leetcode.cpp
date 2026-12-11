@@ -1,4 +1,7 @@
 #include <iostream>
+#include <vector>
+#include <queue>
+#include <string>
 
 using namespace std;
 
@@ -12,38 +15,71 @@ struct TreeNode {
 };
 
 class Solution {
+private:
+    TreeNode* buildBST(const vector<int>& nums, int left, int right) {
+        if (left > right) {
+            return nullptr;
+        }
+
+        int mid = left + (right - left) / 2;
+        TreeNode* root = new TreeNode(nums[mid]);
+
+        root->left = buildBST(nums, left, mid - 1);
+        root->right = buildBST(nums, mid + 1, right);
+
+        return root;
+    }
+
 public:
-    bool isSameTree(TreeNode* p, TreeNode* q) {
-        if (p == nullptr && q == nullptr) {
-            return true;
-        }
-
-        if (p == nullptr || q == nullptr || p->val != q->val) {
-            return false;
-        }
-
-        return isSameTree(p->left, q->left) && isSameTree(p->right, q->right);
+    TreeNode* sortedArrayToBST(vector<int>& nums) {
+        return buildBST(nums, 0, nums.size() - 1);
     }
 };
 
+void printLevelOrder(TreeNode* root) {
+    if (!root) {
+        cout << "[]\n";
+        return;
+    }
+    vector<string> res;
+    queue<TreeNode*> q;
+    q.push(root);
+
+    while (!q.empty()) {
+        TreeNode* curr = q.front();
+        q.pop();
+        if (curr) {
+            res.push_back(to_string(curr->val));
+            q.push(curr->left);
+            q.push(curr->right);
+        } else {
+            res.push_back("null");
+        }
+    }
+
+    while (!res.empty() && res.back() == "null") {
+        res.pop_back();
+    }
+
+    cout << "[ ";
+    for (size_t i = 0; i < res.size(); i++) {
+        cout << res[i] << (i + 1 < res.size() ? ", " : " ");
+    }
+    cout << "]\n";
+}
+
 int main() {
     Solution sol;
-    cout << boolalpha;
 
-    // Example 1: p = [1, 2, 3], q = [1, 2, 3]
-    TreeNode* p1 = new TreeNode(1, new TreeNode(2), new TreeNode(3));
-    TreeNode* q1 = new TreeNode(1, new TreeNode(2), new TreeNode(3));
-    cout << "Example 1 Output: " << sol.isSameTree(p1, q1) << " (Expected: true)\n";
+    vector<int> nums1 = {-10, -3, 0, 5, 9};
+    TreeNode* tree1 = sol.sortedArrayToBST(nums1);
+    cout << "Example 1 Output: ";
+    printLevelOrder(tree1); // Expected: [ 0, -10, 5, null, -3, null, 9 ]
 
-    // Example 2: p = [1, 2], q = [1, null, 2]
-    TreeNode* p2 = new TreeNode(1, new TreeNode(2), nullptr);
-    TreeNode* q2 = new TreeNode(1, nullptr, new TreeNode(2));
-    cout << "Example 2 Output: " << sol.isSameTree(p2, q2) << " (Expected: false)\n";
-
-    // Example 3: p = [1, 2, 1], q = [1, 1, 2]
-    TreeNode* p3 = new TreeNode(1, new TreeNode(2), new TreeNode(1));
-    TreeNode* q3 = new TreeNode(1, new TreeNode(1), new TreeNode(2));
-    cout << "Example 3 Output: " << sol.isSameTree(p3, q3) << " (Expected: false)\n";
+    vector<int> nums2 = {1, 3};
+    TreeNode* tree2 = sol.sortedArrayToBST(nums2);
+    cout << "Example 2 Output: ";
+    printLevelOrder(tree2); // Expected: [ 1, null, 3 ]
 
     return 0;
 }
