@@ -1,4 +1,5 @@
-from typing import Optional
+from collections import deque
+from typing import List, Optional
 
 class TreeNode:
     def __init__(self, val: int = 0, left: Optional['TreeNode'] = None, right: Optional['TreeNode'] = None):
@@ -7,31 +8,44 @@ class TreeNode:
         self.right = right
 
 class Solution:
-    def isSymmetric(self, root: Optional[TreeNode]) -> bool:
-        def is_mirror(t1: Optional[TreeNode], t2: Optional[TreeNode]) -> bool:
-            if not t1 and not t2:
-                return True
-            if not t1 or not t2 or t1.val != t2.val:
-                return False
-            return is_mirror(t1.left, t2.right) and is_mirror(t1.right, t2.left)
+    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:
+        if not root:
+            return []
 
-        return is_mirror(root.left, root.right) if root else True
+        result = []
+        queue = deque([root])
+
+        while queue:
+            level_size = len(queue)
+            current_level = []
+
+            for _ in range(level_size):
+                node = queue.popleft()
+                current_level.append(node.val)
+
+                if node.left:
+                    queue.append(node.left)
+                if node.right:
+                    queue.append(node.right)
+
+            result.append(current_level)
+
+        return result
 
 if __name__ == "__main__":
     sol = Solution()
 
-    # Example 1: [1, 2, 2, 3, 4, 4, 3]
+    # Example 1: [3, 9, 20, None, None, 15, 7]
     tree1 = TreeNode(
-        1,
-        TreeNode(2, TreeNode(3), TreeNode(4)),
-        TreeNode(2, TreeNode(4), TreeNode(3))
+        3,
+        TreeNode(9),
+        TreeNode(20, TreeNode(15), TreeNode(7))
     )
-    print(f"Example 1 Output: {sol.isSymmetric(tree1)} (Expected: True)")
+    print(f"Example 1 Output: {sol.levelOrder(tree1)}")  # Expected: [[3], [9, 20], [15, 7]]
 
-    # Example 2: [1, 2, 2, None, 3, None, 3]
-    tree2 = TreeNode(
-        1,
-        TreeNode(2, None, TreeNode(3)),
-        TreeNode(2, None, TreeNode(3))
-    )
-    print(f"Example 2 Output: {sol.isSymmetric(tree2)} (Expected: False)")
+    # Example 2: [1]
+    tree2 = TreeNode(1)
+    print(f"Example 2 Output: {sol.levelOrder(tree2)}")  # Expected: [[1]]
+
+    # Example 3: []
+    print(f"Example 3 Output: {sol.levelOrder(None)}")   # Expected: []
