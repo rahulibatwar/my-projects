@@ -1,5 +1,3 @@
-import java.util.*;
-
 class TreeNode {
     int val;
     TreeNode left;
@@ -15,41 +13,15 @@ class TreeNode {
 }
 
 public class leetcode {
-    public List<List<Integer>> zigzagLevelOrder(TreeNode root) {
-        List<List<Integer>> result = new ArrayList<>();
+    public int maxDepth(TreeNode root) {
         if (root == null) {
-            return result;
+            return 0;
         }
 
-        Queue<TreeNode> queue = new LinkedList<>();
-        queue.offer(root);
-        boolean leftToRight = true;
+        int leftDepth = maxDepth(root.left);
+        int rightDepth = maxDepth(root.right);
 
-        while (!queue.isEmpty()) {
-            int levelSize = queue.size();
-            List<Integer> currentLevel = new ArrayList<>(levelSize);
-
-            for (int i = 0; i < levelSize; i++) {
-                TreeNode node = queue.poll();
-                currentLevel.add(node.val);
-
-                if (node.left != null) {
-                    queue.offer(node.left);
-                }
-                if (node.right != null) {
-                    queue.offer(node.right);
-                }
-            }
-
-            if (!leftToRight) {
-                Collections.reverse(currentLevel);
-            }
-
-            result.add(currentLevel);
-            leftToRight = !leftToRight;
-        }
-
-        return result;
+        return 1 + Math.max(leftDepth, rightDepth);
     }
 
     public static void main(String[] args) {
@@ -60,13 +32,10 @@ public class leetcode {
             new TreeNode(9),
             new TreeNode(20, new TreeNode(15), new TreeNode(7))
         );
-        System.out.println("Example 1 Output: " + sol.zigzagLevelOrder(tree1)); // Expected: [[3], [20, 9], [15, 7]]
+        System.out.println("Example 1 Output: " + sol.maxDepth(tree1) + " (Expected: 3)");
 
-        // Example 2: [1]
-        TreeNode tree2 = new TreeNode(1);
-        System.out.println("Example 2 Output: " + sol.zigzagLevelOrder(tree2)); // Expected: [[1]]
-
-        // Example 3: []
-        System.out.println("Example 3 Output: " + sol.zigzagLevelOrder(null));  // Expected: []
+        // Example 2: [1, null, 2]
+        TreeNode tree2 = new TreeNode(1, null, new TreeNode(2));
+        System.out.println("Example 2 Output: " + sol.maxDepth(tree2) + " (Expected: 2)");
     }
 }
