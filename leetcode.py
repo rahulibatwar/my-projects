@@ -1,40 +1,20 @@
-from collections import deque
+from typing import Optional
 
 class TreeNode:
-    def __init__(self, val: int = 0, left: 'TreeNode | None' = None, right: 'TreeNode | None' = None):
+    def __init__(self, val: int = 0, left: Optional['TreeNode'] = None, right: Optional['TreeNode'] = None):
         self.val = val
         self.left = left
         self.right = right
 
 class Solution:
-    def zigzagLevelOrder(self, root: TreeNode | None) -> list[list[int]]:
+    def maxDepth(self, root: Optional[TreeNode]) -> int:
         if not root:
-            return []
+            return 0
 
-        result = []
-        queue = deque([root])
-        left_to_right = True
+        left_depth = self.maxDepth(root.left)
+        right_depth = self.maxDepth(root.right)
 
-        while queue:
-            level_size = len(queue)
-            current_level = []
-
-            for _ in range(level_size):
-                node = queue.popleft()
-                current_level.append(node.val)
-
-                if node.left:
-                    queue.append(node.left)
-                if node.right:
-                    queue.append(node.right)
-
-            if not left_to_right:
-                current_level.reverse()
-
-            result.append(current_level)
-            left_to_right = not left_to_right
-
-        return result
+        return 1 + max(left_depth, right_depth)
 
 if __name__ == "__main__":
     sol = Solution()
@@ -45,11 +25,8 @@ if __name__ == "__main__":
         TreeNode(9),
         TreeNode(20, TreeNode(15), TreeNode(7))
     )
-    print(f"Example 1 Output: {sol.zigzagLevelOrder(tree1)}")  # Expected: [[3], [20, 9], [15, 7]]
+    print(f"Example 1 Output: {sol.maxDepth(tree1)} (Expected: 3)")
 
-    # Example 2: [1]
-    tree2 = TreeNode(1)
-    print(f"Example 2 Output: {sol.zigzagLevelOrder(tree2)}")  # Expected: [[1]]
-
-    # Example 3: []
-    print(f"Example 3 Output: {sol.zigzagLevelOrder(None)}")   # Expected: []
+    # Example 2: [1, None, 2]
+    tree2 = TreeNode(1, None, TreeNode(2))
+    print(f"Example 2 Output: {sol.maxDepth(tree2)} (Expected: 2)")
