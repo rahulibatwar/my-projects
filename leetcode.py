@@ -7,44 +7,51 @@ class TreeNode(object):
         self.right = right
 
 class Solution(object):
-    def levelOrderBottom(self, root):
-        if not root:
-            return []
+    def sortedArrayToBST(self, nums):
+        def build(left, right):
+            if left > right:
+                return None
 
-        result = []
-        queue = deque([root])
+            mid = left + (right - left) // 2
+            root = TreeNode(nums[mid])
 
-        while queue:
-            level_size = len(queue)
-            current_level = []
+            root.left = build(left, mid - 1)
+            root.right = build(mid + 1, right)
 
-            for _ in range(level_size):
-                node = queue.popleft()
-                current_level.append(node.val)
+            return root
 
-                if node.left:
-                    queue.append(node.left)
-                if node.right:
-                    queue.append(node.right)
+        return build(0, len(nums) - 1)
 
-            result.append(current_level)
+def print_level_order(root):
+    if not root:
+        print([])
+        return
 
-        return result[::-1]
+    res = []
+    q = deque([root])
+    while q:
+        curr = q.popleft()
+        if curr:
+            res.append(curr.val)
+            q.append(curr.left)
+            q.append(curr.right)
+        else:
+            res.append(None)
+
+    while res and res[-1] is None:
+        res.pop()
+
+    print(res)
 
 if __name__ == "__main__":
     sol = Solution()
 
-    # Example 1: [3, 9, 20, None, None, 15, 7]
-    tree1 = TreeNode(
-        3,
-        TreeNode(9),
-        TreeNode(20, TreeNode(15), TreeNode(7))
-    )
-    print("Example 1 Output:", sol.levelOrderBottom(tree1))  # Expected: [[15, 7], [9, 20], [3]]
+    # Example 1: [-10, -3, 0, 5, 9]
+    nums1 = [-10, -3, 0, 5, 9]
+    print("Example 1 Output:", end=" ")
+    print_level_order(sol.sortedArrayToBST(nums1))  # Expected: [0, -10, 5, None, -3, None, 9]
 
-    # Example 2: [1]
-    tree2 = TreeNode(1)
-    print("Example 2 Output:", sol.levelOrderBottom(tree2))  # Expected: [[1]]
-
-    # Example 3: []
-    print("Example 3 Output:", sol.levelOrderBottom(None))   # Expected: []
+    # Example 2: [1, 3]
+    nums2 = [1, 3]
+    print("Example 2 Output:", end=" ")
+    print_level_order(sol.sortedArrayToBST(nums2))  # Expected: [1, None, 3]
