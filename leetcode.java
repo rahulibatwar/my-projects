@@ -15,52 +15,62 @@ class TreeNode {
 }
 
 public class leetcode {
-    public List<List<Integer>> levelOrderBottom(TreeNode root) {
-        LinkedList<List<Integer>> result = new LinkedList<>();
+    private TreeNode buildBST(int[] nums, int left, int right) {
+        if (left > right) {
+            return null;
+        }
+
+        int mid = left + (right - left) / 2;
+        TreeNode root = new TreeNode(nums[mid]);
+
+        root.left = buildBST(nums, left, mid - 1);
+        root.right = buildBST(nums, mid + 1, right);
+
+        return root;
+    }
+
+    public TreeNode sortedArrayToBST(int[] nums) {
+        return buildBST(nums, 0, nums.length - 1);
+    }
+
+    private static void printLevelOrder(TreeNode root) {
         if (root == null) {
-            return result;
+            System.out.println("[]");
+            return;
         }
+        List<String> res = new ArrayList<>();
+        Queue<TreeNode> q = new LinkedList<>();
+        q.offer(root);
 
-        Queue<TreeNode> queue = new LinkedList<>();
-        queue.offer(root);
-
-        while (!queue.isEmpty()) {
-            int levelSize = queue.size();
-            List<Integer> currentLevel = new ArrayList<>(levelSize);
-
-            for (int i = 0; i < levelSize; i++) {
-                TreeNode node = queue.poll();
-                currentLevel.add(node.val);
-
-                if (node.left != null) {
-                    queue.offer(node.left);
-                }
-                if (node.right != null) {
-                    queue.offer(node.right);
-                }
+        while (!q.isEmpty()) {
+            TreeNode curr = q.poll();
+            if (curr != null) {
+                res.add(String.valueOf(curr.val));
+                q.offer(curr.left);
+                q.offer(curr.right);
+            } else {
+                res.add("null");
             }
-
-            result.addFirst(currentLevel);
         }
 
-        return result;
+        while (!res.isEmpty() && res.get(res.size() - 1).equals("null")) {
+            res.remove(res.size() - 1);
+        }
+
+        System.out.println(res);
     }
 
     public static void main(String[] args) {
         leetcode sol = new leetcode();
 
-        // Example 1: [3, 9, 20, null, null, 15, 7]
-        TreeNode tree1 = new TreeNode(3,
-            new TreeNode(9),
-            new TreeNode(20, new TreeNode(15), new TreeNode(7))
-        );
-        System.out.println("Example 1 Output: " + sol.levelOrderBottom(tree1)); // Expected: [[15, 7], [9, 20], [3]]
+        // Example 1: [-10, -3, 0, 5, 9]
+        int[] nums1 = {-10, -3, 0, 5, 9};
+        System.out.print("Example 1 Output: ");
+        printLevelOrder(sol.sortedArrayToBST(nums1)); // Expected: [0, -10, 5, null, -3, null, 9]
 
-        // Example 2: [1]
-        TreeNode tree2 = new TreeNode(1);
-        System.out.println("Example 2 Output: " + sol.levelOrderBottom(tree2)); // Expected: [[1]]
-
-        // Example 3: []
-        System.out.println("Example 3 Output: " + sol.levelOrderBottom(null));  // Expected: []
+        // Example 2: [1, 3]
+        int[] nums2 = {1, 3};
+        System.out.print("Example 2 Output: ");
+        printLevelOrder(sol.sortedArrayToBST(nums2)); // Expected: [1, null, 3]
     }
 }
