@@ -1,5 +1,14 @@
 import java.util.*;
 
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
 class TreeNode {
     int val;
     TreeNode left;
@@ -15,22 +24,46 @@ class TreeNode {
 }
 
 public class leetcode {
-    private TreeNode buildBST(int[] nums, int left, int right) {
-        if (left > right) {
+    public TreeNode sortedListToBST(ListNode head) {
+        if (head == null) {
             return null;
         }
+        if (head.next == null) {
+            return new TreeNode(head.val);
+        }
 
-        int mid = left + (right - left) / 2;
-        TreeNode root = new TreeNode(nums[mid]);
+        ListNode prev = null;
+        ListNode slow = head;
+        ListNode fast = head;
 
-        root.left = buildBST(nums, left, mid - 1);
-        root.right = buildBST(nums, mid + 1, right);
+        while (fast != null && fast.next != null) {
+            prev = slow;
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        if (prev != null) {
+            prev.next = null;
+        }
+
+        TreeNode root = new TreeNode(slow.val);
+        root.left = sortedListToBST(head);
+        root.right = sortedListToBST(slow.next);
 
         return root;
     }
 
-    public TreeNode sortedArrayToBST(int[] nums) {
-        return buildBST(nums, 0, nums.length - 1);
+    private static ListNode buildLinkedList(int[] values) {
+        if (values.length == 0) {
+            return null;
+        }
+        ListNode head = new ListNode(values[0]);
+        ListNode curr = head;
+        for (int i = 1; i < values.length; i++) {
+            curr.next = new ListNode(values[i]);
+            curr = curr.next;
+        }
+        return head;
     }
 
     private static void printLevelOrder(TreeNode root) {
@@ -64,13 +97,13 @@ public class leetcode {
         leetcode sol = new leetcode();
 
         // Example 1: [-10, -3, 0, 5, 9]
-        int[] nums1 = {-10, -3, 0, 5, 9};
+        ListNode head1 = buildLinkedList(new int[]{-10, -3, 0, 5, 9});
         System.out.print("Example 1 Output: ");
-        printLevelOrder(sol.sortedArrayToBST(nums1)); // Expected: [0, -10, 5, null, -3, null, 9]
+        printLevelOrder(sol.sortedListToBST(head1)); // Expected: [0, -3, 9, -10, null, 5]
 
-        // Example 2: [1, 3]
-        int[] nums2 = {1, 3};
+        // Example 2: []
+        ListNode head2 = buildLinkedList(new int[]{});
         System.out.print("Example 2 Output: ");
-        printLevelOrder(sol.sortedArrayToBST(nums2)); // Expected: [1, null, 3]
+        printLevelOrder(sol.sortedListToBST(head2)); // Expected: []
     }
 }
