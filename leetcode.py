@@ -1,10 +1,3 @@
-from collections import deque
-
-class ListNode(object):
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
 class TreeNode(object):
     def __init__(self, val=0, left=None, right=None):
         self.val = val
@@ -12,70 +5,45 @@ class TreeNode(object):
         self.right = right
 
 class Solution(object):
-    def sortedListToBST(self, head):
-        if not head:
-            return None
-        if not head.next:
-            return TreeNode(head.val)
+    def isBalanced(self, root):
+        def check_height(node):
+            if not node:
+                return 0
 
-        prev = None
-        slow = head
-        fast = head
+            left_height = check_height(node.left)
+            if left_height == -1:
+                return -1
 
-        while fast and fast.next:
-            prev = slow
-            slow = slow.next
-            fast = fast.next.next
+            right_height = check_height(node.right)
+            if right_height == -1:
+                return -1
 
-        if prev:
-            prev.next = None
+            if abs(left_height - right_height) > 1:
+                return -1
 
-        root = TreeNode(slow.val)
-        root.left = self.sortedListToBST(head)
-        root.right = self.sortedListToBST(slow.next)
+            return 1 + max(left_height, right_height)
 
-        return root
-
-def build_linked_list(values):
-    if not values:
-        return None
-    head = ListNode(values[0])
-    curr = head
-    for val in values[1:]:
-        curr.next = ListNode(val)
-        curr = curr.next
-    return head
-
-def print_level_order(root):
-    if not root:
-        print([])
-        return
-
-    res = []
-    q = deque([root])
-    while q:
-        curr = q.popleft()
-        if curr:
-            res.append(curr.val)
-            q.append(curr.left)
-            q.append(curr.right)
-        else:
-            res.append(None)
-
-    while res and res[-1] is None:
-        res.pop()
-
-    print(res)
+        return check_height(root) != -1
 
 if __name__ == "__main__":
     sol = Solution()
 
-    # Example 1: [-10, -3, 0, 5, 9]
-    head1 = build_linked_list([-10, -3, 0, 5, 9])
-    print("Example 1 Output:", end=" ")
-    print_level_order(sol.sortedListToBST(head1))  # Expected: [0, -3, 9, -10, None, 5]
+    # Example 1: [3, 9, 20, None, None, 15, 7]
+    tree1 = TreeNode(
+        3,
+        TreeNode(9),
+        TreeNode(20, TreeNode(15), TreeNode(7))
+    )
+    print("Example 1 Output:", sol.isBalanced(tree1), "(Expected: True)")
 
-    # Example 2: []
-    head2 = build_linked_list([])
-    print("Example 2 Output:", end=" ")
-    print_level_order(sol.sortedListToBST(head2))  # Expected: []
+    # Example 2: [1, 2, 2, 3, 3, None, None, 4, 4]
+    tree2 = TreeNode(
+        1,
+        TreeNode(
+            2,
+            TreeNode(3, TreeNode(4), TreeNode(4)),
+            TreeNode(3)
+        ),
+        TreeNode(2)
+    )
+    print("Example 2 Output:", sol.isBalanced(tree2), "(Expected: False)")
