@@ -1,3 +1,5 @@
+from collections import deque
+
 class TreeNode(object):
     def __init__(self, val=0, left=None, right=None):
         self.val = val
@@ -5,25 +7,24 @@ class TreeNode(object):
         self.right = right
 
 class Solution(object):
-    def isBalanced(self, root):
-        def check_height(node):
-            if not node:
-                return 0
+    def minDepth(self, root):
+        if not root:
+            return 0
 
-            left_height = check_height(node.left)
-            if left_height == -1:
-                return -1
+        queue = deque([(root, 1)])
 
-            right_height = check_height(node.right)
-            if right_height == -1:
-                return -1
+        while queue:
+            node, depth = queue.popleft()
 
-            if abs(left_height - right_height) > 1:
-                return -1
+            if not node.left and not node.right:
+                return depth
 
-            return 1 + max(left_height, right_height)
+            if node.left:
+                queue.append((node.left, depth + 1))
+            if node.right:
+                queue.append((node.right, depth + 1))
 
-        return check_height(root) != -1
+        return 0
 
 if __name__ == "__main__":
     sol = Solution()
@@ -34,16 +35,12 @@ if __name__ == "__main__":
         TreeNode(9),
         TreeNode(20, TreeNode(15), TreeNode(7))
     )
-    print("Example 1 Output:", sol.isBalanced(tree1), "(Expected: True)")
+    print("Example 1 Output:", sol.minDepth(tree1), "(Expected: 2)")
 
-    # Example 2: [1, 2, 2, 3, 3, None, None, 4, 4]
+    # Example 2: [2, None, 3, None, 4, None, 5, None, 6]
     tree2 = TreeNode(
-        1,
-        TreeNode(
-            2,
-            TreeNode(3, TreeNode(4), TreeNode(4)),
-            TreeNode(3)
-        ),
-        TreeNode(2)
+        2,
+        None,
+        TreeNode(3, None, TreeNode(4, None, TreeNode(5, None, TreeNode(6))))
     )
-    print("Example 2 Output:", sol.isBalanced(tree2), "(Expected: False)")
+    print("Example 2 Output:", sol.minDepth(tree2), "(Expected: 5)")
