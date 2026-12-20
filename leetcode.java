@@ -1,14 +1,5 @@
 import java.util.*;
 
-class ListNode {
-    int val;
-    ListNode next;
-
-    ListNode() {}
-    ListNode(int val) { this.val = val; }
-    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
-}
-
 class TreeNode {
     int val;
     TreeNode left;
@@ -24,86 +15,54 @@ class TreeNode {
 }
 
 public class leetcode {
-    public TreeNode sortedListToBST(ListNode head) {
-        if (head == null) {
-            return null;
-        }
-        if (head.next == null) {
-            return new TreeNode(head.val);
-        }
-
-        ListNode prev = null;
-        ListNode slow = head;
-        ListNode fast = head;
-
-        while (fast != null && fast.next != null) {
-            prev = slow;
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-
-        if (prev != null) {
-            prev.next = null;
-        }
-
-        TreeNode root = new TreeNode(slow.val);
-        root.left = sortedListToBST(head);
-        root.right = sortedListToBST(slow.next);
-
-        return root;
-    }
-
-    private static ListNode buildLinkedList(int[] values) {
-        if (values.length == 0) {
-            return null;
-        }
-        ListNode head = new ListNode(values[0]);
-        ListNode curr = head;
-        for (int i = 1; i < values.length; i++) {
-            curr.next = new ListNode(values[i]);
-            curr = curr.next;
-        }
-        return head;
-    }
-
-    private static void printLevelOrder(TreeNode root) {
+    public int minDepth(TreeNode root) {
         if (root == null) {
-            System.out.println("[]");
-            return;
+            return 0;
         }
-        List<String> res = new ArrayList<>();
-        Queue<TreeNode> q = new LinkedList<>();
-        q.offer(root);
 
-        while (!q.isEmpty()) {
-            TreeNode curr = q.poll();
-            if (curr != null) {
-                res.add(String.valueOf(curr.val));
-                q.offer(curr.left);
-                q.offer(curr.right);
-            } else {
-                res.add("null");
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+        int depth = 1;
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode node = queue.poll();
+
+                if (node.left == null && node.right == null) {
+                    return depth;
+                }
+
+                if (node.left != null) {
+                    queue.offer(node.left);
+                }
+                if (node.right != null) {
+                    queue.offer(node.right);
+                }
             }
+
+            depth++;
         }
 
-        while (!res.isEmpty() && res.get(res.size() - 1).equals("null")) {
-            res.remove(res.size() - 1);
-        }
-
-        System.out.println(res);
+        return 0;
     }
 
     public static void main(String[] args) {
         leetcode sol = new leetcode();
 
-        // Example 1: [-10, -3, 0, 5, 9]
-        ListNode head1 = buildLinkedList(new int[]{-10, -3, 0, 5, 9});
-        System.out.print("Example 1 Output: ");
-        printLevelOrder(sol.sortedListToBST(head1)); // Expected: [0, -3, 9, -10, null, 5]
+        // Example 1: [3, 9, 20, null, null, 15, 7]
+        TreeNode tree1 = new TreeNode(3,
+            new TreeNode(9),
+            new TreeNode(20, new TreeNode(15), new TreeNode(7))
+        );
+        System.out.println("Example 1 Output: " + sol.minDepth(tree1) + " (Expected: 2)");
 
-        // Example 2: []
-        ListNode head2 = buildLinkedList(new int[]{});
-        System.out.print("Example 2 Output: ");
-        printLevelOrder(sol.sortedListToBST(head2)); // Expected: []
+        // Example 2: [2, null, 3, null, 4, null, 5, null, 6]
+        TreeNode tree2 = new TreeNode(2,
+            null,
+            new TreeNode(3, null, new TreeNode(4, null, new TreeNode(5, null, new TreeNode(6))))
+        );
+        System.out.println("Example 2 Output: " + sol.minDepth(tree2) + " (Expected: 5)");
     }
 }
