@@ -1,57 +1,38 @@
-class ListNode(object):
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
 class Solution(object):
-    def addTwoNumbers(self, l1, l2):
-        dummy = ListNode(0)
-        current = dummy
-        carry = 0
+    def findMedianSortedArrays(self, nums1, nums2):
+        if len(nums1) > len(nums2):
+            nums1, nums2 = nums2, nums1
 
-        while l1 or l2 or carry:
-            val1 = l1.val if l1 else 0
-            val2 = l2.val if l2 else 0
+        m, n = len(nums1), len(nums2)
+        low, high = 0, m
 
-            total = val1 + val2 + carry
-            carry = total // 10
+        while low <= high:
+            partition_x = (low + high) // 2
+            partition_y = (m + n + 1) // 2 - partition_x
 
-            current.next = ListNode(total % 10)
-            current = current.next
+            max_left_x = float('-inf') if partition_x == 0 else nums1[partition_x - 1]
+            min_right_x = float('inf') if partition_x == m else nums1[partition_x]
 
-            if l1:
-                l1 = l1.next
-            if l2:
-                l2 = l2.next
+            max_left_y = float('-inf') if partition_y == 0 else nums2[partition_y - 1]
+            min_right_y = float('inf') if partition_y == n else nums2[partition_y]
 
-        return dummy.next
+            if max_left_x <= min_right_y and max_left_y <= min_right_x:
+                if (m + n) % 2 == 0:
+                    return (max(max_left_x, max_left_y) + min(min_right_x, min_right_y)) / 2.0
+                else:
+                    return float(max(max_left_x, max_left_y))
+            elif max_left_x > min_right_y:
+                high = partition_x - 1
+            else:
+                low = partition_x + 1
 
-def build_list(values):
-    dummy = ListNode(0)
-    curr = dummy
-    for v in values:
-        curr.next = ListNode(v)
-        curr = curr.next
-    return dummy.next
-
-def print_list(head):
-    res = []
-    while head:
-        res.append(head.val)
-        head = head.next
-    print(res)
+        return 0.0
 
 if __name__ == "__main__":
     sol = Solution()
 
-    # Example 1: l1 = [2, 4, 3], l2 = [5, 6, 4]
-    print("Example 1 Output:", end=" ")
-    print_list(sol.addTwoNumbers(build_list([2, 4, 3]), build_list([5, 6, 4])))  # Expected: [7, 0, 8]
+    # Example 1: nums1 = [1, 3], nums2 = [2]
+    print("Example 1 Output:", sol.findMedianSortedArrays([1, 3], [2]), "(Expected: 2.0)")
 
-    # Example 2: l1 = [0], l2 = [0]
-    print("Example 2 Output:", end=" ")
-    print_list(sol.addTwoNumbers(build_list([0]), build_list([0])))  # Expected: [0]
-
-    # Example 3: l1 = [9, 9, 9, 9, 9, 9, 9], l2 = [9, 9, 9, 9]
-    print("Example 3 Output:", end=" ")
-    print_list(sol.addTwoNumbers(build_list([9, 9, 9, 9, 9, 9, 9]), build_list([9, 9, 9, 9])))  # Expected: [8, 9, 9, 9, 0, 0, 0, 1]
+    # Example 2: nums1 = [1, 2], nums2 = [3, 4]
+    print("Example 2 Output:", sol.findMedianSortedArrays([1, 2], [3, 4]), "(Expected: 2.5)")
