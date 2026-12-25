@@ -1,38 +1,33 @@
 class Solution(object):
-    def findMedianSortedArrays(self, nums1, nums2):
-        if len(nums1) > len(nums2):
-            nums1, nums2 = nums2, nums1
+    def longestPalindrome(self, s):
+        if not s or len(s) < 1:
+            return ""
 
-        m, n = len(nums1), len(nums2)
-        low, high = 0, m
+        start = 0
+        end = 0
 
-        while low <= high:
-            partition_x = (low + high) // 2
-            partition_y = (m + n + 1) // 2 - partition_x
+        def expand_around_center(left, right):
+            while left >= 0 and right < len(s) and s[left] == s[right]:
+                left -= 1
+                right += 1
+            return right - left - 1
 
-            max_left_x = float('-inf') if partition_x == 0 else nums1[partition_x - 1]
-            min_right_x = float('inf') if partition_x == m else nums1[partition_x]
+        for i in range(len(s)):
+            len1 = expand_around_center(i, i)      # Odd length
+            len2 = expand_around_center(i, i + 1)  # Even length
+            max_len = max(len1, len2)
 
-            max_left_y = float('-inf') if partition_y == 0 else nums2[partition_y - 1]
-            min_right_y = float('inf') if partition_y == n else nums2[partition_y]
+            if max_len > end - start + 1:
+                start = i - (max_len - 1) // 2
+                end = i + max_len // 2
 
-            if max_left_x <= min_right_y and max_left_y <= min_right_x:
-                if (m + n) % 2 == 0:
-                    return (max(max_left_x, max_left_y) + min(min_right_x, min_right_y)) / 2.0
-                else:
-                    return float(max(max_left_x, max_left_y))
-            elif max_left_x > min_right_y:
-                high = partition_x - 1
-            else:
-                low = partition_x + 1
-
-        return 0.0
+        return s[start:end + 1]
 
 if __name__ == "__main__":
     sol = Solution()
 
-    # Example 1: nums1 = [1, 3], nums2 = [2]
-    print("Example 1 Output:", sol.findMedianSortedArrays([1, 3], [2]), "(Expected: 2.0)")
+    # Example 1: s = "babad"
+    print("Example 1 Output:", sol.longestPalindrome("babad"), "(Expected: bab or aba)")
 
-    # Example 2: nums1 = [1, 2], nums2 = [3, 4]
-    print("Example 2 Output:", sol.findMedianSortedArrays([1, 2], [3, 4]), "(Expected: 2.5)")
+    # Example 2: s = "cbbd"
+    print("Example 2 Output:", sol.longestPalindrome("cbbd"), "(Expected: bb)")
