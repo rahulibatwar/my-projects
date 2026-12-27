@@ -1,30 +1,38 @@
 class Solution(object):
-    def convert(self, s, numRows):
-        if numRows == 1 or numRows >= len(s):
-            return s
+    def reverse(self, x):
+        INT_MIN = -2**31
+        INT_MAX = 2**31 - 1
 
-        rows = [""] * numRows
-        current_row = 0
-        going_down = False
+        sign = -1 if x < 0 else 1
+        x = abs(x)
+        rev = 0
 
-        for ch in s:
-            rows[current_row] += ch
+        while x != 0:
+            digit = x % 10
+            x //= 10
 
-            if current_row == 0 or current_row == numRows - 1:
-                going_down = not going_down
+            if rev > (INT_MAX - digit) // 10:
+                return 0
 
-            current_row += 1 if going_down else -1
+            rev = rev * 10 + digit
 
-        return "".join(rows)
+        rev *= sign
+        if rev < INT_MIN or rev > INT_MAX:
+            return 0
+
+        return rev
 
 if __name__ == "__main__":
     sol = Solution()
 
-    # Example 1: s = "PAYPALISHIRING", numRows = 3
-    print("Example 1 Output:", sol.convert("PAYPALISHIRING", 3), "(Expected: PAHNAPLSIIGYIR)")
+    # Example 1: x = 123
+    print("Example 1 Output:", sol.reverse(123), "(Expected: 321)")
 
-    # Example 2: s = "PAYPALISHIRING", numRows = 4
-    print("Example 2 Output:", sol.convert("PAYPALISHIRING", 4), "(Expected: PINALSIGYAHRPI)")
+    # Example 2: x = -123
+    print("Example 2 Output:", sol.reverse(-123), "(Expected: -321)")
 
-    # Example 3: s = "A", numRows = 1
-    print("Example 3 Output:", sol.convert("A", 1), "(Expected: A)")
+    # Example 3: x = 120
+    print("Example 3 Output:", sol.reverse(120), "(Expected: 21)")
+
+    # Overflow Test: x = 1534236469
+    print("Overflow Test Output:", sol.reverse(1534236469), "(Expected: 0)")
