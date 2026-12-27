@@ -1,45 +1,37 @@
 public class leetcode {
-    public String convert(String s, int numRows) {
-        if (numRows == 1 || numRows >= s.length()) {
-            return s;
-        }
+    public int reverse(int x) {
+        int rev = 0;
 
-        StringBuilder[] rows = new StringBuilder[numRows];
-        for (int i = 0; i < numRows; i++) {
-            rows[i] = new StringBuilder();
-        }
+        while (x != 0) {
+            int digit = x % 10;
+            x /= 10;
 
-        int currentRow = 0;
-        boolean goingDown = false;
-
-        for (char c : s.toCharArray()) {
-            rows[currentRow].append(c);
-
-            if (currentRow == 0 || currentRow == numRows - 1) {
-                goingDown = !goingDown;
+            if (rev > Integer.MAX_VALUE / 10 || (rev == Integer.MAX_VALUE / 10 && digit > 7)) {
+                return 0;
+            }
+            if (rev < Integer.MIN_VALUE / 10 || (rev == Integer.MIN_VALUE / 10 && digit < -8)) {
+                return 0;
             }
 
-            currentRow += goingDown ? 1 : -1;
+            rev = rev * 10 + digit;
         }
 
-        StringBuilder result = new StringBuilder();
-        for (StringBuilder row : rows) {
-            result.append(row);
-        }
-
-        return result.toString();
+        return rev;
     }
 
     public static void main(String[] args) {
         leetcode sol = new leetcode();
 
-        // Example 1: s = "PAYPALISHIRING", numRows = 3
-        System.out.println("Example 1 Output: " + sol.convert("PAYPALISHIRING", 3) + " (Expected: PAHNAPLSIIGYIR)");
+        // Example 1: x = 123
+        System.out.println("Example 1 Output: " + sol.reverse(123) + " (Expected: 321)");
 
-        // Example 2: s = "PAYPALISHIRING", numRows = 4
-        System.out.println("Example 2 Output: " + sol.convert("PAYPALISHIRING", 4) + " (Expected: PINALSIGYAHRPI)");
+        // Example 2: x = -123
+        System.out.println("Example 2 Output: " + sol.reverse(-123) + " (Expected: -321)");
 
-        // Example 3: s = "A", numRows = 1
-        System.out.println("Example 3 Output: " + sol.convert("A", 1) + " (Expected: A)");
+        // Example 3: x = 120
+        System.out.println("Example 3 Output: " + sol.reverse(120) + " (Expected: 21)");
+
+        // Overflow Test: x = 1534236469
+        System.out.println("Overflow Test Output: " + sol.reverse(1534236469) + " (Expected: 0)");
     }
 }
