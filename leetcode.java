@@ -1,37 +1,51 @@
 public class leetcode {
-    public int reverse(int x) {
-        int rev = 0;
-
-        while (x != 0) {
-            int digit = x % 10;
-            x /= 10;
-
-            if (rev > Integer.MAX_VALUE / 10 || (rev == Integer.MAX_VALUE / 10 && digit > 7)) {
-                return 0;
-            }
-            if (rev < Integer.MIN_VALUE / 10 || (rev == Integer.MIN_VALUE / 10 && digit < -8)) {
-                return 0;
-            }
-
-            rev = rev * 10 + digit;
+    public int myAtoi(String s) {
+        if (s == null || s.length() == 0) {
+            return 0;
         }
 
-        return rev;
+        int i = 0;
+        int n = s.length();
+
+        while (i < n && s.charAt(i) == ' ') {
+            i++;
+        }
+
+        int sign = 1;
+        if (i < n && (s.charAt(i) == '-' || s.charAt(i) == '+')) {
+            sign = (s.charAt(i) == '-') ? -1 : 1;
+            i++;
+        }
+
+        int result = 0;
+        while (i < n && Character.isDigit(s.charAt(i))) {
+            int digit = s.charAt(i) - '0';
+
+            if (result > Integer.MAX_VALUE / 10 ||
+               (result == Integer.MAX_VALUE / 10 && digit > 7)) {
+                return (sign == 1) ? Integer.MAX_VALUE : Integer.MIN_VALUE;
+            }
+
+            result = result * 10 + digit;
+            i++;
+        }
+
+        return result * sign;
     }
 
     public static void main(String[] args) {
         leetcode sol = new leetcode();
 
-        // Example 1: x = 123
-        System.out.println("Example 1 Output: " + sol.reverse(123) + " (Expected: 321)");
+        // Example 1: s = "42"
+        System.out.println("Example 1 Output: " + sol.myAtoi("42") + " (Expected: 42)");
 
-        // Example 2: x = -123
-        System.out.println("Example 2 Output: " + sol.reverse(-123) + " (Expected: -321)");
+        // Example 2: s = " -042"
+        System.out.println("Example 2 Output: " + sol.myAtoi(" -042") + " (Expected: -42)");
 
-        // Example 3: x = 120
-        System.out.println("Example 3 Output: " + sol.reverse(120) + " (Expected: 21)");
+        // Example 3: s = "1337c0d3"
+        System.out.println("Example 3 Output: " + sol.myAtoi("1337c0d3") + " (Expected: 1337)");
 
-        // Overflow Test: x = 1534236469
-        System.out.println("Overflow Test Output: " + sol.reverse(1534236469) + " (Expected: 0)");
+        // Overflow Test: s = "-91283472332"
+        System.out.println("Overflow Test Output: " + sol.myAtoi("-91283472332") + " (Expected: -2147483648)");
     }
 }
