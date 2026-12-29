@@ -1,45 +1,23 @@
 class Solution(object):
-    def myAtoi(self, s):
-        if not s:
-            return 0
+    def isPalindrome(self, x):
+        if x < 0 or (x % 10 == 0 and x != 0):
+            return False
 
-        INT_MIN = -2**31
-        INT_MAX = 2**31 - 1
+        reversed_half = 0
+        while x > reversed_half:
+            reversed_half = reversed_half * 10 + (x % 10)
+            x //= 10
 
-        i = 0
-        n = len(s)
-
-        while i < n and s[i] == ' ':
-            i += 1
-
-        sign = 1
-        if i < n and (s[i] == '-' or s[i] == '+'):
-            sign = -1 if s[i] == '-' else 1
-            i += 1
-
-        result = 0
-        while i < n and '0' <= s[i] <= '9':
-            digit = ord(s[i]) - ord('0')
-
-            if result > (INT_MAX - digit) // 10:
-                return INT_MAX if sign == 1 else INT_MIN
-
-            result = result * 10 + digit
-            i += 1
-
-        return result * sign
+        return x == reversed_half or x == reversed_half // 10
 
 if __name__ == "__main__":
     sol = Solution()
 
-    # Example 1: s = "42"
-    print("Example 1 Output:", sol.myAtoi("42"), "(Expected: 42)")
+    # Example 1: x = 121
+    print("Example 1 Output:", sol.isPalindrome(121), "(Expected: True)")
 
-    # Example 2: s = " -042"
-    print("Example 2 Output:", sol.myAtoi(" -042"), "(Expected: -42)")
+    # Example 2: x = -121
+    print("Example 2 Output:", sol.isPalindrome(-121), "(Expected: False)")
 
-    # Example 3: s = "1337c0d3"
-    print("Example 3 Output:", sol.myAtoi("1337c0d3"), "(Expected: 1337)")
-
-    # Overflow Test: s = "-91283472332"
-    print("Overflow Test Output:", sol.myAtoi("-91283472332"), "(Expected: -2147483648)")
+    # Example 3: x = 10
+    print("Example 3 Output:", sol.isPalindrome(10), "(Expected: False)")
