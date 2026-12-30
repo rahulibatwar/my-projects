@@ -1,28 +1,46 @@
 public class leetcode {
-    public boolean isPalindrome(int x) {
-        if (x < 0 || (x % 10 == 0 && x != 0)) {
-            return false;
+    public boolean isMatch(String s, String p) {
+        int m = s.length();
+        int n = p.length();
+        boolean[][] dp = new boolean[m + 1][n + 1];
+        dp[0][0] = true;
+
+        for (int j = 2; j <= n; j++) {
+            if (p.charAt(j - 1) == '*') {
+                dp[0][j] = dp[0][j - 2];
+            }
         }
 
-        int reversedHalf = 0;
-        while (x > reversedHalf) {
-            reversedHalf = reversedHalf * 10 + (x % 10);
-            x /= 10;
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                char sc = s.charAt(i - 1);
+                char pc = p.charAt(j - 1);
+
+                if (pc == '.' || pc == sc) {
+                    dp[i][j] = dp[i - 1][j - 1];
+                } else if (pc == '*') {
+                    dp[i][j] = dp[i][j - 2];
+                    char prev = p.charAt(j - 2);
+                    if (prev == '.' || prev == sc) {
+                        dp[i][j] = dp[i][j] || dp[i - 1][j];
+                    }
+                }
+            }
         }
 
-        return x == reversedHalf || x == reversedHalf / 10;
+        return dp[m][n];
     }
 
     public static void main(String[] args) {
         leetcode sol = new leetcode();
 
-        // Example 1: x = 121
-        System.out.println("Example 1 Output: " + sol.isPalindrome(121) + " (Expected: true)");
+        // Example 1: s = "aa", p = "a"
+        System.out.println("Example 1 Output: " + sol.isMatch("aa", "a") + " (Expected: false)");
 
-        // Example 2: x = -121
-        System.out.println("Example 2 Output: " + sol.isPalindrome(-121) + " (Expected: false)");
+        // Example 2: s = "aa", p = "a*"
+        System.out.println("Example 2 Output: " + sol.isMatch("aa", "a*") + " (Expected: true)");
 
-        // Example 3: x = 10
-        System.out.println("Example 3 Output: " + sol.isPalindrome(10) + " (Expected: false)");
+        // Example 3: s = "ab", p = ".*"
+        System.out.println("Example 3 Output: " + sol.isMatch("ab", ".*") + " (Expected: true)");
     }
 }
