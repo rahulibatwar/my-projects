@@ -1,32 +1,29 @@
 class Solution(object):
-    def isMatch(self, s, p):
-        m, n = len(s), len(p)
-        dp = [[False] * (n + 1) for _ in range(m + 1)]
-        dp[0][0] = True
+    def maxArea(self, height):
+        left = 0
+        right = len(height) - 1
+        max_area = 0
 
-        for j in range(2, n + 1):
-            if p[j - 1] == '*':
-                dp[0][j] = dp[0][j - 2]
+        while left < right:
+            width = right - left
+            min_height = min(height[left], height[right])
+            current_area = width * min_height
 
-        for i in range(1, m + 1):
-            for j in range(1, n + 1):
-                if p[j - 1] == '.' or p[j - 1] == s[i - 1]:
-                    dp[i][j] = dp[i - 1][j - 1]
-                elif p[j - 1] == '*':
-                    dp[i][j] = dp[i][j - 2]
-                    if p[j - 2] == '.' or p[j - 2] == s[i - 1]:
-                        dp[i][j] = dp[i][j] or dp[i - 1][j]
+            if current_area > max_area:
+                max_area = current_area
 
-        return dp[m][n]
+            if height[left] < height[right]:
+                left += 1
+            else:
+                right -= 1
+
+        return max_area
 
 if __name__ == "__main__":
     sol = Solution()
 
-    # Example 1: s = "aa", p = "a"
-    print("Example 1 Output:", sol.isMatch("aa", "a"), "(Expected: False)")
+    # Example 1: height = [1, 8, 6, 2, 5, 4, 8, 3, 7]
+    print("Example 1 Output:", sol.maxArea([1, 8, 6, 2, 5, 4, 8, 3, 7]), "(Expected: 49)")
 
-    # Example 2: s = "aa", p = "a*"
-    print("Example 2 Output:", sol.isMatch("aa", "a*"), "(Expected: True)")
-
-    # Example 3: s = "ab", p = ".*"
-    print("Example 3 Output:", sol.isMatch("ab", ".*"), "(Expected: True)")
+    # Example 2: height = [1, 1]
+    print("Example 2 Output:", sol.maxArea([1, 1]), "(Expected: 1)")
