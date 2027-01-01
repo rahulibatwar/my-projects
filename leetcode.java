@@ -1,46 +1,29 @@
 public class leetcode {
-    public boolean isMatch(String s, String p) {
-        int m = s.length();
-        int n = p.length();
-        boolean[][] dp = new boolean[m + 1][n + 1];
-        dp[0][0] = true;
+    public String intToRoman(int num) {
+        int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
+        String[] symbols = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
 
-        for (int j = 2; j <= n; j++) {
-            if (p.charAt(j - 1) == '*') {
-                dp[0][j] = dp[0][j - 2];
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < values.length && num > 0; i++) {
+            while (num >= values[i]) {
+                num -= values[i];
+                result.append(symbols[i]);
             }
         }
 
-        for (int i = 1; i <= m; i++) {
-            for (int j = 1; j <= n; j++) {
-                char sc = s.charAt(i - 1);
-                char pc = p.charAt(j - 1);
-
-                if (pc == '.' || pc == sc) {
-                    dp[i][j] = dp[i - 1][j - 1];
-                } else if (pc == '*') {
-                    dp[i][j] = dp[i][j - 2];
-                    char prev = p.charAt(j - 2);
-                    if (prev == '.' || prev == sc) {
-                        dp[i][j] = dp[i][j] || dp[i - 1][j];
-                    }
-                }
-            }
-        }
-
-        return dp[m][n];
+        return result.toString();
     }
 
     public static void main(String[] args) {
         leetcode sol = new leetcode();
 
-        // Example 1: s = "aa", p = "a"
-        System.out.println("Example 1 Output: " + sol.isMatch("aa", "a") + " (Expected: false)");
+        // Example 1: num = 3749
+        System.out.println("Example 1 Output: " + sol.intToRoman(3749) + " (Expected: MMMDCCXLIX)");
 
-        // Example 2: s = "aa", p = "a*"
-        System.out.println("Example 2 Output: " + sol.isMatch("aa", "a*") + " (Expected: true)");
+        // Example 2: num = 58
+        System.out.println("Example 2 Output: " + sol.intToRoman(58) + " (Expected: LVIII)");
 
-        // Example 3: s = "ab", p = ".*"
-        System.out.println("Example 3 Output: " + sol.isMatch("ab", ".*") + " (Expected: true)");
+        // Example 3: num = 1994
+        System.out.println("Example 3 Output: " + sol.intToRoman(1994) + " (Expected: MCMXCIV)");
     }
 }
