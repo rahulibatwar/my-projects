@@ -1,29 +1,30 @@
 class Solution(object):
-    def maxArea(self, height):
-        left = 0
-        right = len(height) - 1
-        max_area = 0
+    def intToRoman(self, num):
+        val_map = [
+            (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
+            (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+            (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")
+        ]
 
-        while left < right:
-            width = right - left
-            min_height = min(height[left], height[right])
-            current_area = width * min_height
+        result = []
+        for value, symbol in val_map:
+            if num == 0:
+                break
+            count = num // value
+            if count > 0:
+                result.append(symbol * count)
+                num %= value
 
-            if current_area > max_area:
-                max_area = current_area
-
-            if height[left] < height[right]:
-                left += 1
-            else:
-                right -= 1
-
-        return max_area
+        return "".join(result)
 
 if __name__ == "__main__":
     sol = Solution()
 
-    # Example 1: height = [1, 8, 6, 2, 5, 4, 8, 3, 7]
-    print("Example 1 Output:", sol.maxArea([1, 8, 6, 2, 5, 4, 8, 3, 7]), "(Expected: 49)")
+    # Example 1: num = 3749
+    print("Example 1 Output:", sol.intToRoman(3749), "(Expected: MMMDCCXLIX)")
 
-    # Example 2: height = [1, 1]
-    print("Example 2 Output:", sol.maxArea([1, 1]), "(Expected: 1)")
+    # Example 2: num = 58
+    print("Example 2 Output:", sol.intToRoman(58), "(Expected: LVIII)")
+
+    # Example 3: num = 1994
+    print("Example 3 Output:", sol.intToRoman(1994), "(Expected: MCMXCIV)")
